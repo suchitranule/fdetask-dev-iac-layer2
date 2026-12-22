@@ -49,6 +49,11 @@ resource "aws_iam_role_policy_attachment" "ssm" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
+resource "aws_iam_role_policy_attachment" "ec2_ecr_readonly" {
+  role       = aws_iam_role.ec2.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
+}
+
 resource "aws_iam_role_policy" "rds_secret_read" {
   name = "cloudbinary-${var.environment}-jobportal-rds-secret-read"
   role = aws_iam_role.ec2.id
@@ -301,17 +306,21 @@ resource "aws_launch_template" "ui" {
   vpc_security_group_ids = [aws_security_group.ui.id]
 
   user_data = base64encode(<<-EOF
-    #!/bin/bash
+  #!/bin/bash
     set -eux
 
+    # Update package information
     apt-get update -y
-    apt-get install -y nginx
 
-    systemctl enable nginx
-    systemctl start nginx
+    # Install Docker
+    apt-get install -y docker.io
 
-    echo "<h1>Job Portal UI - Infrastructure Ready</h1>" \
-      > /var/www/html/index.html
+    # Enable and start Docker
+    systemctl enable docker
+    systemctl start docker
+
+    # Verify Docker installation
+    docker --version
   EOF
   )
 
@@ -402,48 +411,21 @@ resource "aws_launch_template" "api" {
 
   user_data = base64encode(<<-EOF
     #!/bin/bash
-    set -eux
+  set -eux
 
-    apt-get update -y
-    apt-get install -y python3 python3-venv python3-pip
+  # Update package information
+  apt-get update -y
 
-    mkdir -p /opt/jobportal-api
+  # Install Docker
+  apt-get install -y docker.io
 
-    cat > /opt/jobportal-api/health.py <<'PY'
-    from http.server import BaseHTTPRequestHandler, HTTPServer
+  # Enable and start Docker
+  systemctl enable docker
+  systemctl start docker
 
-    class HealthHandler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            if self.path == "/health":
-                self.send_response(200)
-                self.end_headers()
-                self.wfile.write(b"healthy")
-            else:
-                self.send_response(404)
-                self.end_headers()
-
-    HTTPServer(("0.0.0.0", 8000), HealthHandler).serve_forever()
-    PY
-
-    cat > /etc/systemd/system/jobportal-health.service <<'SERVICE'
-    [Unit]
-    Description=Job Portal temporary health service
-    After=network.target
-
-    [Service]
-    ExecStart=/usr/bin/python3 /opt/jobportal-api/health.py
-    Restart=always
-    User=root
-
-    [Install]
-    WantedBy=multi-user.target
-    SERVICE
-
-    systemctl daemon-reload
-    systemctl enable jobportal-health
-    systemctl start jobportal-health
-  EOF
-  )
+  # Verify Docker installation
+  docker --version
+EOF  )
 
   block_device_mappings {
     device_name = "/dev/sda1"
