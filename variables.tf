@@ -16,7 +16,7 @@ variable "application" {
 
 variable "layer1_state_bucket" {
   type    = string
-  default = "fde-dev-tfstate-2026"
+  default = "suchi-01-layer1-bucket"
 }
 
 variable "layer1_state_key" {
