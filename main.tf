@@ -424,7 +424,8 @@ resource "aws_launch_template" "api" {
 
   # Verify Docker installation
   docker --version
-EOF  )
+EOF  
+)
 
   block_device_mappings {
     device_name = "/dev/sda1"
