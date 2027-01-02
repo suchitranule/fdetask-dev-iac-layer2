@@ -21,7 +21,7 @@ phases:
 
   build:
     commands:
-      - terraform apply -input=false -out=tfplan
+      - terraform apply -input=false -auto-approve "$CODEBUILD_SRC_DIR_BuildArtifact/tfplan"
 
 artifacts:
   files:
