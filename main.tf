@@ -549,11 +549,3 @@ resource "aws_db_instance" "jobportal" {
     ManagedBy   = "terraform"
   }
 }
-
-/*
-
-For production, enable deletion protection and take a final snapshot before deletion. 
-
-Review the backup retention and Multi-AZ settings according to your recovery requirements.
-
-*/
