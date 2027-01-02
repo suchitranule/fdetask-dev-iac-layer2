@@ -16,11 +16,16 @@ phases:
   pre_build:
     commands:
       - echo "Checking Terraform source"
-      - ls -la tfplan
+      - ls -la "$CODEBUILD_SRC_DIR"
+      - echo "Checking Terraform plan"
+      - ls -l "$CODEBUILD_SRC_DIR_BuildArtifact/tfplan"
+      - cd "$CODEBUILD_SRC_DIR"
+      - terraform init
+      - terraform validate
 
   build:
     commands:
-      - terraform apply -input=false -auto-approve tfplan"
+      - terraform apply -input=false -auto-approve "$CODEBUILD_SRC_DIR_BuildArtifact/tfplan"
 
 artifacts:
   files:
