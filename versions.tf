@@ -1,6 +1,6 @@
 
 terraform {
-  required_version = "1.17.3"
+  required_version = "1.9.8"
 
   required_providers {
     aws = {
