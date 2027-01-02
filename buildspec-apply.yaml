@@ -15,8 +15,12 @@ phases:
 
   pre_build:
     commands:
-      - terraform fmt
-      - terraform init -input=false
+      - echo "Checking Terraform source"
+      - ls -la "$CODEBUILD_SRC_DIR"
+      - echo "Checking Terraform plan"
+      - ls -l "$CODEBUILD_SRC_DIR_BuildArtifact/tfplan"
+      - cd "$CODEBUILD_SRC_DIR"
+      - terraform init
       - terraform validate
 
   build:
